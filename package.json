@@ -1,0 +1,19 @@
+{
+  "name": "shared-mobility-platform",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/backend",
+    "packages/shared-types"
+  ],
+  "scripts": {
+    "backend:dev": "npm --workspace=apps/backend run start:dev",
+    "backend:build": "npm --workspace=apps/backend run build",
+    "backend:test": "npm --workspace=apps/backend run test",
+    "backend:test:int": "npm --workspace=apps/backend run test:int",
+    "migration:run": "npm --workspace=apps/backend run migration:run",
+    "seed": "npm --workspace=apps/backend run seed",
+    "docker:up": "docker compose -f infra/docker-compose.yml up -d",
+    "docker:down": "docker compose -f infra/docker-compose.yml down"
+  }
+}

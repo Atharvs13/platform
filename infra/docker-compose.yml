@@ -1,0 +1,38 @@
+services:
+  # Local PostgreSQL+PostGIS is optional — use `--profile local-db` for offline local dev.
+  # By default, the backend connects to your managed Supabase PostgreSQL via DATABASE_URL.
+  postgres:
+    profiles: ["local-db"]
+    image: postgis/postgis:16-3.4-alpine
+    container_name: mobility_postgres
+    environment:
+      POSTGRES_USER: ${DB_USER:-mobility}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-mobility_dev_pass}
+      POSTGRES_DB: ${DB_NAME:-shared_mobility}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-mobility} -d ${DB_NAME:-shared_mobility}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: mobility_redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pg_data:
+  redis_data:
