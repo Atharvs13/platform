@@ -10,7 +10,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { DataSource } from 'typeorm';
-import { createHash, createHmac } from 'crypto';
+import { createHash, createHmac, randomUUID } from 'crypto';
 import { RedisService } from '../../redis/redis.service';
 import { RequestOtpDto, VerifyOtpDto } from './dto/auth.dto';
 import { JwtPayload } from './strategies/jwt.strategy';
@@ -293,11 +293,15 @@ export class AuthService {
   }
 
   private issueTokens(payload: JwtPayload) {
+    // A unique jti per token: without it two tokens minted in the same second are byte-identical,
+    // so "rotating" a refresh token would hand back the very token being replaced.
     const accessToken = this.jwtService.sign(payload, {
+      jwtid: randomUUID(),
       secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
       expiresIn: this.configService.get<string>('JWT_ACCESS_EXPIRES_IN', '15m'),
     });
     const refreshToken = this.jwtService.sign(payload, {
+      jwtid: randomUUID(),
       secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
       expiresIn: this.configService.get<string>('JWT_REFRESH_EXPIRES_IN', '7d'),
     });

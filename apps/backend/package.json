@@ -10,7 +10,8 @@
     "test:int": "jest --config jest-int.config.js --runInBand",
     "migration:run": "ts-node -r tsconfig-paths/register src/database/run-migrations.ts",
     "seed": "ts-node -r tsconfig-paths/register src/database/seed.ts",
-    "admin:create": "ts-node -r tsconfig-paths/register src/database/create-admin.ts"
+    "admin:create": "ts-node -r tsconfig-paths/register src/database/create-admin.ts",
+    "test:live": "node scripts/run-live-tests.js"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.15",

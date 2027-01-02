@@ -220,4 +220,28 @@ describe('AuthService (unit)', () => {
     ]);
     await expect(service.refresh('old-token')).rejects.toThrow(UnauthorizedException);
   });
+
+  it('gives every issued refresh token a unique jti so rotation really invalidates the old one', async () => {
+    mockJwt.verifyAsync.mockResolvedValue({ sub: 'usr-1', role: 'passenger' });
+    mockDataSource.query
+      .mockResolvedValueOnce([
+        { id: 'usr-1', role: 'passenger', full_name: 'A', phone_masked: 'x', is_active: true, refresh_token_hash: hashValue('t1'), supabase_auth_id: null },
+      ])
+      .mockResolvedValueOnce([]) // UPDATE refresh_token_hash
+      .mockResolvedValueOnce([
+        { id: 'usr-1', role: 'passenger', full_name: 'A', phone_masked: 'x', is_active: true, refresh_token_hash: hashValue('t2'), supabase_auth_id: null },
+      ])
+      .mockResolvedValue([]);
+
+    await service.refresh('t1');
+    await service.refresh('t2');
+
+    const refreshSignOptions = mockJwt.sign.mock.calls
+      .map((c) => c[1] as { secret?: string; jwtid?: string })
+      .filter((o) => o.secret === 'test_refresh_secret_1234567890123456');
+    expect(refreshSignOptions).toHaveLength(2);
+    const ids = refreshSignOptions.map((o) => o.jwtid);
+    expect(ids.every((id) => typeof id === 'string' && id.length >= 32)).toBe(true);
+    expect(new Set(ids).size).toBe(2);
+  });
 });

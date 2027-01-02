@@ -14,6 +14,9 @@
     "migration:run": "npm --workspace=apps/backend run migration:run",
     "seed": "npm --workspace=apps/backend run seed",
     "docker:up": "docker compose -f infra/docker-compose.yml up -d",
-    "docker:down": "docker compose -f infra/docker-compose.yml down"
+    "docker:down": "docker compose -f infra/docker-compose.yml --profile local-db --profile app down",
+    "docker:up:local": "docker compose -f infra/docker-compose.yml --profile local-db up -d",
+    "docker:up:app": "docker compose -f infra/docker-compose.yml --profile local-db --profile app up -d --build",
+    "backend:test:live": "npm --workspace=apps/backend run test:live"
   }
 }

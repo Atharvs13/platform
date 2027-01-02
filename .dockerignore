@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/coverage
+.git
+.env
+.env.*
+!.env.example
+!.env.development.example
+!.env.production.example
+**/*.log
+**/*.spec.ts
+apps/backend/test
